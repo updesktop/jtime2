@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Motorcycle Count-Up Timer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2c3e50">
+</head>
+<body>
+  <div class="container">
+    <h1>🏍️ Count-Up Timer</h1>
+
+    <div class="input-group">
+      <label>Target Time:</label>
+      <input type="number" id="endHours" placeholder="HH" min="0" max="23" value="8">
+      <span>:</span>
+      <input type="number" id="endMinutes" placeholder="MM" min="0" max="59" value="0">
+    </div>
+
+    <div id="currentTime" class="small-text">Current: --:--:--</div>
+
+    <!-- Speedometer -->
+    <div class="speedometer">
+      <svg viewBox="0 0 200 120" class="speed-svg">
+        <path id="speedArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#3498db" stroke-width="12" stroke-linecap="round"/>
+        <path id="speedFill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#e74c3c" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+        <text x="100" y="85" text-anchor="middle" class="speed-value">0</text>
+        <text x="100" y="105" text-anchor="middle" class="speed-unit">km/h</text>
+      </svg>
+    </div>
+
+    <div id="display" class="time-display">--:--:--</div>
+    <div id="targetInfo" class="small-text2">Target: 08:00</div>
+
+    <div class="controls">
+      <button id="startBtn" class="btn primary">Start</button>
+      <button id="pauseBtn" class="btn secondary" disabled>Pause</button>
+      <button id="resetBtn" class="btn danger">Reset</button>
+    </div>
+
+    <div class="controls secondary-controls">
+      <button id="gpsBtn" class="btn secondary">GPS Speed</button>
+      <button id="manualBtn" class="btn secondary">Manual</button>
+    </div>
+
+    <div id="status" class="status">Ready • Tap Start to begin</div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js'));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #1a252f, #2c3e50);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  color: #fff;
+}
+
+.container {
+  max-width: 400px;
+  width: 100%;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 15px;
+  font-size: 1.6rem;
+}
+
+.small-text {
+  text-align: center;
+  margin-bottom: 5px;
+  color: #bdc3c7;
+  font-size: 1.1rem;
+}
+
+.small-text2 {
+  text-align: center;
+  margin-bottom: 15px;
+  color: #95a5a6;
+  font-size: 0.95rem;
+}
+
+.input-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+}
+
+input {
+  width: 70px;
+  padding: 10px;
+  border: none;
+  border-radius: 6px;
+  font-size: 1.1rem;
+  text-align: center;
+  background: rgba(255,255,255,0.9);
+}
+
+label {
+  margin-right: 5px;
+}
+
+.speedometer {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 auto 10px;
+}
+
+.speed-svg {
+  width: 100%;
+  height: auto;
+}
+
+.speed-value {
+  font-size: 2.4rem;
+  font-weight: bold;
+  fill: #fff;
+}
+
+.speed-unit {
+  font-size: 1rem;
+  fill: #bdc3c7;
+}
+
+.time-display {
+  font-size: 2.8rem;
+  font-weight: bold;
+  text-align: center;
+  padding: 25px;
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+  margin: 20px 0;
+  letter-spacing: 2px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.secondary-controls {
+  margin-top: 8px;
+  grid-template-columns: 1fr 1fr;
+}
+
+.btn {
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.primary {
+  background: #3498db;
+  color: white;
+}
+
+.secondary {
+  background: #f39c12;
+  color: white;
+}
+
+.danger {
+  background: #e74c3c;
+  color: white;
+}
+
+.status {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 0.9rem;
+  color: #bdc3c7;
+}
