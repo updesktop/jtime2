@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Motorcycle Count-Up Timer</title>
+  <title>Motorcycle Timer + Offline Speedometer</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#2c3e50">
 </head>
 <body>
   <div class="container">
-    <h1>🏍️ Count-Up Timer</h1>
+    <h1>🏍️ Timer & Speedometer</h1>
 
     <div class="input-group">
       <label>Target Time:</label>
@@ -21,11 +21,11 @@
 
     <div id="currentTime" class="small-text">Current: --:--:--</div>
 
-    <!-- Speedometer -->
+    <!-- Offline-Friendly Speedometer -->
     <div class="speedometer">
       <svg viewBox="0 0 200 120" class="speed-svg">
-        <path id="speedArc" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#3498db" stroke-width="12" stroke-linecap="round"/>
-        <path id="speedFill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#e74c3c" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#3498db" stroke-width="12" stroke-linecap="round"/>
+        <path id="speedFill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#2ecc71" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
         <text x="100" y="85" text-anchor="middle" class="speed-value">0</text>
         <text x="100" y="105" text-anchor="middle" class="speed-unit">km/h</text>
       </svg>
@@ -42,16 +42,19 @@
 
     <div class="controls secondary-controls">
       <button id="gpsBtn" class="btn secondary">GPS Speed</button>
-      <button id="manualBtn" class="btn secondary">Manual</button>
+      <button id="manualBtn" class="btn secondary">Test Speed</button>
     </div>
 
-    <div id="status" class="status">Ready • Tap Start to begin</div>
+    <div id="status" class="status">Ready • Works offline</div>
   </div>
 
   <script src="app.js"></script>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => navigator.serviceWorker.register('service-worker.js'));
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service-worker.js')
+          .then(reg => console.log('SW Ready — Offline OK'));
+      });
     }
   </script>
 </body>

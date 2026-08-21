@@ -1,3 +1,4 @@
+// DOM Elements - Load Once
 const endHoursInput = document.getElementById('endHours');
 const endMinutesInput = document.getElementById('endMinutes');
 const currentTimeEl = document.getElementById('currentTime');
@@ -12,6 +13,7 @@ const speedFillEl = document.getElementById('speedFill');
 const gpsBtn = document.getElementById('gpsBtn');
 const manualBtn = document.getElementById('manualBtn');
 
+// App State
 let endTime = null;
 let startTime = null;
 let elapsed = 0;
@@ -20,275 +22,186 @@ let running = false;
 let lastSpokenMinute = -1;
 let wakeLock = null;
 let liveClockInterval = null;
-
-let speedMode = 'gps'; // 'gps' or 'manual'
+let speedMode = 'gps';
 let currentSpeed = 0;
-let maxSpeed = 180;
+const maxSpeed = 180;
 let watchId = null;
 
-// Format HH:MM:SS
+// ---------- UTILITY FUNCTIONS ----------
 function format(secs) {
   const h = Math.floor(secs / 3600);
   const m = Math.floor((secs % 3600) / 60);
   const s = secs % 60;
   return [h,m,s].map(n => n.toString().padStart(2,'0')).join(':');
 }
-
-// Format Date → HH:MM:SS
 function formatTime(date) {
   const h = date.getHours();
   const m = date.getMinutes();
   const s = date.getSeconds();
   return [h,m,s].map(n => n.toString().padStart(2,'0')).join(':');
 }
-
-// Format Date → HH:MM
 function formatTimeHM(date) {
   const h = date.getHours();
   const m = date.getMinutes();
   return `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}`;
 }
-
-// 🔊 MAXIMUM VOLUME SPEECH
+// 🔊 MAX VOLUME SPEECH
 function speak(text) {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
-    utter.volume = 1.0;
-    utter.rate = 1.05;
-    utter.pitch = 1.1;
-    utter.volume = Math.min(Math.max(utter.volume, 0), 1);
+    utter.volume = 1.0; utter.rate = 1.05; utter.pitch = 1.1;
     window.speechSynthesis.speak(utter);
   }
 }
-
-// Keep screen on
+// SCREEN WAKE LOCK
 async function requestWakeLock() {
   if ('wakeLock' in navigator) {
     try { wakeLock = await navigator.wakeLock.request('screen'); }
-    catch (e) { status.textContent += ' • Wake lock failed'; }
+    catch (e) { status.textContent += ' • Wake lock limited'; }
   }
 }
+function releaseWakeLock() { if (wakeLock) { wakeLock.release(); wakeLock = null; } }
 
-function releaseWakeLock() {
-  if (wakeLock) {
-    wakeLock.release();
-    wakeLock = null;
-  }
-}
-
-// Update speedometer display
+// ---------- SPEEDOMETER (OFFLINE SAFE) ----------
 function updateSpeedometer(speedKmh) {
-  currentSpeed = Math.max(0, Math.round(speedKmh));
-  speedValueEl.textContent = currentSpeed;
-
-  const arcLength = 251.2;
-  const ratio = Math.min(currentSpeed / maxSpeed, 1);
-  const offset = arcLength * (1 - ratio);
-  speedFillEl.style.strokeDashoffset = offset;
-
-  if (currentSpeed >= 120) {
-    speedFillEl.style.stroke = '#e74c3c';
-  } else if (currentSpeed >= 60) {
-    speedFillEl.style.stroke = '#f39c12';
-  } else {
-    speedFillEl.style.stroke = '#2ecc71';
-  }
+  currentSpeed = Math.max(0, Math.round(speedKmh || 0));
+  if (speedValueEl) speedValueEl.textContent = currentSpeed;
+  
+  const arcLen = 251.2;
+  const offset = arcLen * (1 - Math.min(currentSpeed/maxSpeed,1));
+  if (speedFillEl) speedFillEl.style.strokeDashoffset = offset;
+  
+  // Color coding
+  if (currentSpeed >=120) speedFillEl.style.stroke='#e74c3c';
+  else if (currentSpeed >=60) speedFillEl.style.stroke='#f39c12';
+  else speedFillEl.style.stroke='#2ecc71';
 }
 
-// GPS speed
+// GPS SPEED — WORKS OFFLINE (uses device sensor)
 function startGpsSpeed() {
   if (!navigator.geolocation) {
-    status.textContent = 'Geolocation not supported';
+    status.textContent = '❌ GPS not available';
     return;
   }
-
   speedMode = 'gps';
-  gpsBtn.disabled = true;
-  manualBtn.disabled = false;
+  gpsBtn.disabled = true; manualBtn.disabled = false;
+  if (watchId !== null) navigator.geolocation.clearWatch(watchId);
 
+  // High accuracy for offline GPS
   watchId = navigator.geolocation.watchPosition(
     pos => {
       if (pos.coords.speed !== null) {
-        const ms = pos.coords.speed;
-        const kmh = ms * 3.6;
+        const kmh = pos.coords.speed * 3.6; // m/s → km/h
         updateSpeedometer(kmh);
+        if (!running) status.textContent = `✅ GPS Offline OK • ${Math.round(kmh)} km/h`;
+      } else {
+        if (!running) status.textContent = '📍 GPS ready • Drive to see speed';
       }
     },
     err => {
-      status.textContent = 'GPS error: ' + err.message;
+      // Silent fail — keep working if possible
+      if (!running) status.textContent = '⚠️ GPS waiting for signal';
     },
-    {
-      enableHighAccuracy: true,
-      maximumAge: 1000,
-      timeout: 1000
-    }
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 } // No cache, fresh sensor
   );
 }
+function stopGpsSpeed() { if (watchId) navigator.geolocation.clearWatch(watchId); watchId=null; }
 
-function stopGpsSpeed() {
-  if (watchId !== null) {
-    navigator.geolocation.clearWatch(watchId);
-    watchId = null;
-  }
-}
-
-// Manual speed test mode
+// TEST MODE
 function startManualSpeed() {
   speedMode = 'manual';
-  gpsBtn.disabled = false;
-  manualBtn.disabled = true;
+  gpsBtn.disabled = false; manualBtn.disabled = true;
   stopGpsSpeed();
-
-  let testSpeed = 0;
-  const manualInterval = setInterval(() => {
-    if (speedMode !== 'manual') {
-      clearInterval(manualInterval);
-      return;
-    }
-    testSpeed = (testSpeed + 5) % (maxSpeed + 20);
+  let testSpeed=0;
+  const intvl = setInterval(()=>{
+    if (speedMode!=='manual') { clearInterval(intvl); return; }
+    testSpeed=(testSpeed+7)%(maxSpeed+20);
     updateSpeedometer(testSpeed);
-  }, 500);
+  },400);
 }
 
-// Update live current time (idle state)
+// ---------- TIMER LOGIC ----------
 function updateLiveClock() {
   const now = new Date();
-  currentTimeEl.textContent = 'Current: ' + formatTime(now);
-  if (!running) display.textContent = formatTime(now);
+  if (currentTimeEl) currentTimeEl.textContent = 'Current: ' + formatTime(now);
+  if (!running && display) display.textContent = formatTime(now);
 }
-
-// Count-up logic
 function updateCounter() {
   const now = new Date();
-  elapsed = Math.round((now - startTime) / 1000);
-
-  if (now >= endTime) {
-    display.textContent = format(elapsed);
-    if (running) done();
-    return;
-  }
-
-  display.textContent = format(elapsed);
+  elapsed = Math.round((now - startTime)/1000);
+  if (now >= endTime) { display.textContent=format(elapsed); if(running) done(); return; }
+  if (display) display.textContent = format(elapsed);
 
   // Speak every minute
-  const currentMin = Math.floor(elapsed / 60);
-  if (running && currentMin !== lastSpokenMinute) {
-    lastSpokenMinute = currentMin;
-    const h = Math.floor(elapsed / 3600);
-    const m = currentMin % 60;
-    let msg = '';
-    if (h > 0) msg += `${h} hour${h!==1?'s':''} `;
-    msg += `${m} minute${m!==1?'s':''} elapsed`;
+  const currMin = Math.floor(elapsed/60);
+  if (running && currMin!==lastSpokenMinute) {
+    lastSpokenMinute=currMin;
+    const h=Math.floor(elapsed/3600), m=currMin%60;
+    let msg=''; if(h>0) msg+=`${h}h `; msg+=`${m}m elapsed`;
     speak(msg);
   }
 }
 
-// Start button
-startBtn.addEventListener('click', async () => {
-  if (!running) {
-    const h = parseInt(endHoursInput.value);
-    const m = parseInt(endMinutesInput.value);
-    if (isNaN(h) || isNaN(m) || h<0 || h>23 || m<0 || m>59) {
-      return status.textContent = 'Set valid target time (HH:MM)';
-    }
-
-    const now = new Date();
-    startTime = now;
-    endTime = new Date();
-    endTime.setHours(h, m, 0, 0);
-    if (endTime <= now) endTime.setDate(endTime.getDate() + 1);
-
-    targetInfoEl.textContent = 'Target: ' + formatTimeHM(endTime);
-    running = true;
-    lastSpokenMinute = -1;
-    startBtn.disabled = true;
-    pauseBtn.disabled = false;
-    status.textContent = 'Counting up • Screen active';
-    await requestWakeLock();
-
-    clearInterval(liveClockInterval);
-    interval = setInterval(updateCounter, 1000);
-  }
-});
-
-// Pause
-pauseBtn.addEventListener('click', () => {
-  clearInterval(interval);
-  running = false;
-  startBtn.disabled = false;
-  pauseBtn.disabled = true;
-  status.textContent = 'Paused • Screen may dim';
-  releaseWakeLock();
-  speak('Timer paused');
-  liveClockInterval = setInterval(updateLiveClock, 1000);
-});
-
-// Reset
-resetBtn.addEventListener('click', () => {
-  clearInterval(interval);
+// ---------- CONTROLS ----------
+startBtn.addEventListener('click', async ()=>{
+  if(running) return;
+  const h=parseInt(endHoursInput.value), m=parseInt(endMinutesInput.value);
+  if(isNaN(h)||isNaN(m)||h<0||h>23||m<0||m>59) return status.textContent='Set valid target';
+  
+  const now=new Date(); startTime=now;
+  endTime=new Date(); endTime.setHours(h,m,0,0);
+  if(endTime<=now) endTime.setDate(endTime.getDate()+1);
+  
+  if(targetInfoEl) targetInfoEl.textContent='Target: '+formatTimeHM(endTime);
+  running=true; lastSpokenMinute=-1; startBtn.disabled=true; pauseBtn.disabled=false;
+  status.textContent='🏃 Counting up • Screen locked';
+  await requestWakeLock();
   clearInterval(liveClockInterval);
-  running = false;
-  endTime = null;
-  startTime = null;
-  elapsed = 0;
-  lastSpokenMinute = -1;
-  startBtn.disabled = false;
-  pauseBtn.disabled = true;
-  status.textContent = 'Ready • Set target time';
-  targetInfoEl.textContent = 'Target: ' + endHoursInput.value + ':' + endMinutesInput.value.padStart(2,'0');
-  releaseWakeLock();
-  speak('Timer reset');
-  updateLiveClock();
-  updateSpeedometer(0);
-  liveClockInterval = setInterval(updateLiveClock, 1000);
+  interval=setInterval(updateCounter,1000);
 });
 
-// Target reached — LOUD ALERT
+pauseBtn.addEventListener('click', ()=>{
+  clearInterval(interval); running=false;
+  startBtn.disabled=false; pauseBtn.disabled=true;
+  status.textContent='⏸️ Paused'; releaseWakeLock(); speak('Timer paused');
+  liveClockInterval=setInterval(updateLiveClock,1000);
+});
+
+resetBtn.addEventListener('click', ()=>{
+  clearInterval(interval); clearInterval(liveClockInterval);
+  running=false; endTime=null; startTime=null; elapsed=0; lastSpokenMinute=-1;
+  startBtn.disabled=false; pauseBtn.disabled=true;
+  status.textContent='🔄 Ready • Set target';
+  if(targetInfoEl) targetInfoEl.textContent='Target: '+endHoursInput.value+':'+endMinutesInput.value.padStart(2,'0');
+  releaseWakeLock(); speak('Timer reset');
+  updateLiveClock(); updateSpeedometer(0);
+  liveClockInterval=setInterval(updateLiveClock,1000);
+});
+
 function done() {
-  clearInterval(interval);
-  running = false;
-  startBtn.disabled = false;
-  pauseBtn.disabled = true;
-  status.textContent = '⏰ TARGET TIME REACHED!';
-  releaseWakeLock();
-
+  clearInterval(interval); running=false;
+  startBtn.disabled=false; pauseBtn.disabled=true;
+  status.textContent='⏰ TARGET REACHED!'; releaseWakeLock();
   speak('Target time reached! Check your motorcycle!');
-  setTimeout(() => speak('Time is up! Check your motorcycle!'), 800);
-
-  if (Notification.permission === 'granted') {
-    new Notification('🏍️ Count-Up Complete!', {
-      tag: 'timer-done',
-      renotify: true
-    });
-  }
-  liveClockInterval = setInterval(updateLiveClock, 1000);
+  setTimeout(()=>speak('Time is up!'), 800);
+  if(Notification.permission==='granted') new Notification('🏍️ Timer Done!');
+  liveClockInterval=setInterval(updateLiveClock,1000);
 }
 
-// Speed mode buttons
-gpsBtn.addEventListener('click', () => {
-  startGpsSpeed();
-  status.textContent = 'GPS speed mode active';
-});
+gpsBtn.addEventListener('click', startGpsSpeed);
+manualBtn.addEventListener('click', startManualSpeed);
 
-manualBtn.addEventListener('click', () => {
-  startManualSpeed();
-  status.textContent = 'Manual test speed mode active';
-});
-
-// Initialize
-window.addEventListener('load', () => {
+// ---------- INITIALIZE (OFFLINE SAFE) ----------
+window.addEventListener('load', ()=>{
   Notification.requestPermission();
   updateLiveClock();
   updateSpeedometer(0);
-  liveClockInterval = setInterval(updateLiveClock, 1000);
-
-  // Start GPS automatically on load
-  startGpsSpeed();
+  liveClockInterval=setInterval(updateLiveClock,1000);
+  // Auto-start GPS (works offline)
+  setTimeout(startGpsSpeed, 100);
 });
 
-document.addEventListener('visibilitychange', async () => {
-  if (running && document.visibilityState === 'visible' && !wakeLock) {
-    await requestWakeLock();
-  }
+document.addEventListener('visibilitychange', async ()=>{
+  if(running && document.visibilityState==='visible' && !wakeLock) await requestWakeLock();
 });
