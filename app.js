@@ -145,7 +145,15 @@ function updateCounter() {
 
 // ---------- CONTROLS ----------
 startBtn.addEventListener('click', async ()=>{  
-  if(!checkLocation()){ showToast('Turn Location ON.');return; }
+  //if(!checkLocation()){ showToast('Turn Location ON.');return; }
+  const locationOn = await isLocationOn();
+
+    if (locationOn) {
+        console.log("Location is ON");
+    } else {
+        console.log("Location is OFF");
+        return false;
+    }
   if(running) return;
   const h=parseInt(endHoursInput.value), m=parseInt(endMinutesInput.value);
   if(isNaN(h)||isNaN(m)||h<0||h>23||m<0||m>59) return status.textContent='Set valid target';
@@ -345,4 +353,34 @@ function showToast(message, duration = 'short') {
     toast.classList.remove('show');
     setTimeout(() => toast.remove(), 300);
   }, displayTime);
+}
+
+function isLocationOn() {
+    return new Promise((resolve) => {
+        if (!navigator.geolocation) {
+            resolve(false);
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            () => resolve(true),
+            () => resolve(false),
+            {
+                enableHighAccuracy: false,
+                timeout: 5000,
+                maximumAge: 60000
+            }
+        );
+    });
+}
+
+async function testLocation() {
+    const locationOn = await isLocationOn();
+
+    if (locationOn) {
+        console.log("Location is ON");
+    } else {
+        console.log("Location is OFF");
+        return false;
+    }
 }
