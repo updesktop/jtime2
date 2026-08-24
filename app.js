@@ -144,7 +144,8 @@ function updateCounter() {
 }
 
 // ---------- CONTROLS ----------
-startBtn.addEventListener('click', async ()=>{
+startBtn.addEventListener('click', async ()=>{  
+  if(!checkLocation()){ showToast('Turn Location ON.');return; }
   if(running) return;
   const h=parseInt(endHoursInput.value), m=parseInt(endMinutesInput.value);
   if(isNaN(h)||isNaN(m)||h<0||h>23||m<0||m>59) return status.textContent='Set valid target';
@@ -221,4 +222,127 @@ function updateClock() {
     
     // Update the DOM container element with the new time
     document.getElementById('clock').textContent = timeString;
+}
+
+// ------------------------------
+// Core GPS/Location Checker
+// ------------------------------
+async function checkGPSLocation() {
+  // Step 1: Check permission first
+  let permissionState = 'unsupported';
+  if ('permissions' in navigator) {
+    try {
+      const status = await navigator.permissions.query({ name: 'geolocation' });
+      permissionState = status.state;
+    } catch (e) {}
+  }
+
+  if (permissionState === 'denied') {
+    return {
+      ok: false,
+      title: '❌ Location Permission Blocked',
+      text: 'Please ALLOW location access for this website in Site Settings.',
+      needEnable: 'permission'
+    };
+  }
+
+  // Step 2: Try to get actual location → detect if GPS toggle is ON
+  return new Promise((resolve) => {
+    if (!('geolocation' in navigator)) {
+      return resolve({
+        ok: false,
+        title: '⚠️ Not Supported',
+        text: 'Geolocation is not supported by your browser.',
+        needEnable: 'none'
+      });
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        // ✅ GPS IS ON AND WORKING
+        resolve({
+          ok: true,
+          title: '✅ Location is Enabled',
+          text: `Lat: ${pos.coords.latitude.toFixed(4)}, Lon: ${pos.coords.longitude.toFixed(4)}`,
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude
+        });
+      },
+      (err) => {
+        if (err.code === err.PERMISSION_DENIED) {
+          resolve({
+            ok: false,
+            title: '❌ Location Permission Denied',
+            text: 'Please ALLOW location access when prompted.',
+            needEnable: 'permission'
+          });
+        } else if (err.code === err.POSITION_UNAVAILABLE || err.code === err.TIMEOUT) {
+          // 🎯 GPS IS OFF — permission allowed but no location
+          resolve({
+            ok: false,
+            title: '📍 GPS / Location is TURNED OFF',
+            text: 'Your device Location is disabled. Please TURN ON Location/GPS in your phone or device Settings.',
+            needEnable: 'gps'
+          });
+        } else {
+          resolve({
+            ok: false,
+            title: '⚠️ Location Unavailable',
+            text: 'Unable to get your location.',
+            needEnable: 'none'
+          });
+        }
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+  });
+}
+
+function checkLocation() {
+  if (!navigator.geolocation) {
+    console.log("Geolocation is not supported by this browser.");
+    return false;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      console.log("Location is ON. Position acquired:", position.coords.latitude); return true;
+    },
+    (error) => {
+      // Check if user or system turned off location
+      if (error.code === error.PERMISSION_DENIED) {
+        console.log("Location is OFF or Blocked by the user.");
+      } else if (error.code === error.POSITION_UNAVAILABLE) {
+        console.log("Location information is unavailable (e.g., GPS is disabled).");
+      } else if (error.code === error.TIMEOUT) {
+        console.log("The request to get user location timed out.");
+      }
+      return false;
+    }
+  );
+}
+
+function showToast(message, duration = 'short') {
+  // Remove any existing toast
+  let existingToast = document.getElementById('android-toast');
+  if (existingToast) existingToast.remove();
+
+  // Create toast element
+  const toast = document.createElement('div');
+  toast.id = 'android-toast';
+  toast.className = 'toast';
+  toast.textContent = message;
+
+  document.body.appendChild(toast);
+
+  // Trigger animation: slides to middle
+  setTimeout(() => toast.classList.add('show'), 10);
+
+  const displayTime = duration === 'long' ? 3500 : 2000;
+
+  // Slide down and remove
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 300);
+  }, displayTime);
 }

@@ -5,6 +5,7 @@
   font-family: Arial, sans-serif;
 }
 
+
 body {
   background: linear-gradient(135deg, #1a252f, #2c3e50);
   min-height: 100vh;
@@ -24,6 +25,38 @@ h1 {
   text-align: center;
   margin-bottom: 15px;
   font-size: 1.6rem;
+}
+
+.toast {
+  visibility: hidden;
+  min-width: 250px;
+  max-width: 80%;
+  background-color: rgba(0, 0, 0, 0.75);
+  color: #fff;
+  text-align: center;
+  border-radius: 25px;
+  padding: 12px 20px;
+  position: fixed;
+  left: 50%;
+  /* Start position: off-screen near bottom */
+  bottom: 30px;
+  transform: translateX(-50%) translateY(30px);
+  z-index: 9999;
+  font-size: 15px;
+  opacity: 0;
+  /* Animate both position and opacity */
+  transition: 
+    opacity 0.3s ease, 
+    visibility 0.3s ease, 
+    transform 0.3s ease;
+}
+
+/* Active state: moves to middle of screen */
+.toast.show {
+  visibility: visible;
+  opacity: 1;
+  bottom: 50%;
+  transform: translateX(-50%) translateY(50%);
 }
 
 .small-text {
