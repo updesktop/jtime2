@@ -124,8 +124,8 @@ function startManualSpeed() {
 // ---------- TIMER LOGIC ----------
 function updateLiveClock() {
   const now = new Date();
-  if (currentTimeEl) currentTimeEl.textContent = 'Current: ' + formatTime(now);
-  if (!running && display) display.textContent = formatTime(now);
+  if (currentTimeEl) currentTimeEl.textContent = formatTime(now);
+  if (!running && display) display.textContent = '00:00:00';
 }
 function updateCounter() {
   const now = new Date();
@@ -157,7 +157,7 @@ startBtn.addEventListener('click', async ()=>{
   running=true; lastSpokenMinute=-1; startBtn.disabled=true; pauseBtn.disabled=false;
   status.textContent='🏃 Counting up • Screen locked';
   await requestWakeLock();
-  clearInterval(liveClockInterval);
+  //clearInterval(liveClockInterval);
   interval=setInterval(updateCounter,1000);
 });
 
@@ -198,6 +198,11 @@ window.addEventListener('load', ()=>{
   updateLiveClock();
   updateSpeedometer(0);
   liveClockInterval=setInterval(updateLiveClock,1000);
+   updateClock();
+
+        // Call the updateClock function continuously every 1000ms (1 second)
+        setInterval(updateClock, 1000);
+
   // Auto-start GPS (works offline)
   setTimeout(startGpsSpeed, 100);
 });
@@ -205,3 +210,15 @@ window.addEventListener('load', ()=>{
 document.addEventListener('visibilitychange', async ()=>{
   if(running && document.visibilityState==='visible' && !wakeLock) await requestWakeLock();
 });
+
+function updateClock() {
+    // Get the current local system date and time
+    const now = new Date();
+    
+    // Format the time string automatically (e.g., "10:30:15 AM")
+    //const timeString = now.toLocaleTimeString();
+    const timeString = now.toLocaleTimeString('en-US', { hour12: false });
+    
+    // Update the DOM container element with the new time
+    document.getElementById('clock').textContent = timeString;
+}

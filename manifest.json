@@ -1,7 +1,7 @@
 {
-  "name": "Motorcycle Count-Up Timer",
-  "short_name": "BikeUpTimer",
-  "start_url": "./index.html",
+  "name": "Jeff Enad Moto Timer",
+  "short_name": "JBE MotoTimer",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#1a252f",
   "theme_color": "#2c3e50",
