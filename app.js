@@ -151,7 +151,7 @@ startBtn.addEventListener('click', async ()=>{
     if (locationOn) {
         console.log("Location is ON");
     } else {
-        console.log("Location is OFF");
+        showToast("Location is OFF");
         return false;
     }
   if(running) return;
