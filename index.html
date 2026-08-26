@@ -28,7 +28,7 @@
         </div>
       </div>
       
-      <div id="currentTime" class="time-display" style="margin-top:30px;padding:0px;color:white;background:green;">00:00:00 AM</div>
+      <div id="currentTime" class="time-display" style="margin-top:30px;padding:0px;color:white;background:black;">00:00:00 AM</div>
       <div id="clock" class="small-text" style="display:none;">Current: --:--:--</div>
 
       <!-- Offline-Friendly Speedometer -->
@@ -73,7 +73,7 @@
     }
     let h_maine=parseFloat(document.getElementById('maine').style.height);
     let h_kontrol=parseFloat(document.getElementById('kontrol').style.height);
-    let vmarginTop=window.innerHeight-(h_maine+h_kontrol+40);
+    let vmarginTop=window.innerHeight-(h_maine+h_kontrol+60);
     document.getElementById('kontrol').style.marginTop=vmarginTop+'px';
     console.log(h_maine,h_kontrol,vmarginTop);
   </script>
