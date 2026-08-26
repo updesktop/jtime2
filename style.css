@@ -9,8 +9,8 @@
 body {
   background: linear-gradient(135deg, #1a252f, #2c3e50);
   min-height: 100vh;
-  display: flex;
-  align-items: center;
+  /* display: flex;
+  align-items: center; */
   justify-content: center;
   padding: 20px;
   color: #fff;
