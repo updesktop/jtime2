@@ -1,4 +1,4 @@
-const CACHE_NAME = 'bikex-count-up-v1';
+const CACHE_NAME = 'bikex-count-up-v2';
 const ASSETS = [
   './','./index.html','./style.css','./app.js','./manifest.json','./icons/icon-192.png'
 ];
