@@ -11,44 +11,56 @@
 </head>
 <body>
   <div class="container">
-    <h1>🏍️ Jeffrey Enad Timer</h1>
 
-    <div class="input-group">
-      <label>Target Time:</label>
-      <input type="number" id="endHours" placeholder="HH" min="0" max="23" value="08">
-      <span>:</span>
-      <input type="number" id="endMinutes" placeholder="MM" min="0" max="59" value="00">
+    <div id="main" style="width:100%;background:none;">
+      <div id="banner" style="width:100%;height:90px;padding:2px;background:none;">
+        <div style="float:left;width:27%;height:100%;font-size:30px;background:none;">
+          <img src="icons/icon-192.png" style="height:100%;"/>
+        </div>
+        <div style="float:left;width:51%;height:100%;font-size:25px;text-align:center;border:2px solid white;border-radius:10px; background:none;">
+          <div style="width:100%;height:50%;padding:10px 0 0 0;">Jeffrey Enad</div>
+          <div style="width:100%;height:50%;font-weight:bold;">Moto Timer</div>
+        </div>
+        <div style="float:right;width:20%;height:100%;padding:1%;text-align:center;background:black;">
+          <div style="width:100%;height:28%;">Set</div>
+          <div style="width:100%;height:35%;"><input style="width:100%;height:100%;" type="number" id="endHours" placeholder="HH" min="0" max="23" value="08" /></div>
+          <div style="width:100%;height:35%;"><input style="width:100%;height:100%;margin-top:4%;" type="number" id="endMinutes" placeholder="MM" min="0" max="59" value="00" /></div>
+        </div>
+      </div>
+      
+      <div id="currentTime" class="time-display" style="margin-top:30px;padding:0px;color:white;background:green;">00:00:00 AM</div>
+      <div id="clock" class="small-text" style="display:none;">Current: --:--:--</div>
+
+      <!-- Offline-Friendly Speedometer -->
+      <div class="speedometer">
+        <svg viewBox="0 0 200 120" class="speed-svg">
+          <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#3498db" stroke-width="12" stroke-linecap="round"/>
+          <path id="speedFill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#2ecc71" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+          <text x="100" y="85" text-anchor="middle" class="speed-value">0</text>
+          <text x="100" y="105" text-anchor="middle" class="speed-unit">km/h</text>
+        </svg>
+      </div>
+
+      <div id="display" class="time-display" style="color:cyan">--:--:--</div>
+      <div id="targetInfo" class="small-text2" style="display: none;">Target: 08:00</div>
+
     </div>
 
-    
-    <div id="currentTime" class="time-display" style="margin-top:60px;padding:0px;color:white;background:none;">00:00:00 AM</div>
-    <div id="clock" class="small-text" style="display:none;">Current: --:--:--</div>
+    <div id="control" style="height:80px;background:none;">
+      <div class="controls">
+        <button id="startBtn" class="btn primary">Start</button>
+        <button id="pauseBtn" class="btn secondary" disabled style="display:none;">Pause</button>
+        <button id="resetBtn" class="btn danger">Reset</button>
+      </div>
 
-    <!-- Offline-Friendly Speedometer -->
-    <div class="speedometer">
-      <svg viewBox="0 0 200 120" class="speed-svg">
-        <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#3498db" stroke-width="12" stroke-linecap="round"/>
-        <path id="speedFill" d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="#2ecc71" stroke-width="12" stroke-linecap="round" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
-        <text x="100" y="85" text-anchor="middle" class="speed-value">0</text>
-        <text x="100" y="105" text-anchor="middle" class="speed-unit">km/h</text>
-      </svg>
+      <div class="controls secondary-controls" style="display:none;">
+        <button id="gpsBtn" class="btn secondary">GPS Speed</button>
+        <button id="manualBtn" class="btn secondary">Test Speed</button>
+      </div>
+
+      <div id="status" class="status">Ready • Works offline</div>
     </div>
 
-    <div id="display" class="time-display" style="color:cyan">--:--:--</div>
-    <div id="targetInfo" class="small-text2" style="display: none;">Target: 08:00</div>
-
-    <div class="controls">
-      <button id="startBtn" class="btn primary">Start</button>
-      <button id="pauseBtn" class="btn secondary" disabled style="display:none;">Pause</button>
-      <button id="resetBtn" class="btn danger">Reset</button>
-    </div>
-
-    <div class="controls secondary-controls" style="display:none;">
-      <button id="gpsBtn" class="btn secondary">GPS Speed</button>
-      <button id="manualBtn" class="btn secondary">Test Speed</button>
-    </div>
-
-    <div id="status" class="status">Ready • Works offline</div>
   </div>
 
   <script src="app.js"></script>
